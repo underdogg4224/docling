@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/utils";
 import { Id } from "@/convex/_generated/dataModel";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { ValueScoreDisplay } from "@/components/value-score-display";
 
 export default function ReportDetailPage() {
   const params = useParams();
@@ -135,6 +136,13 @@ export default function ReportDetailPage() {
 
         {report && (
           <>
+            {/* Value Score - Prominent Display */}
+            {report.value_score && (
+              <div className="mb-6">
+                <ValueScoreDisplay score={report.value_score} />
+              </div>
+            )}
+
             <Card className="mb-6">
               <CardHeader>
                 <div className="flex items-center justify-between">

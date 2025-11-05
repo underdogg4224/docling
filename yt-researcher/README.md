@@ -8,6 +8,14 @@ Automated YouTube video analysis and report generation powered by AI. Transform 
 - **Automatic Transcription**: Powered by Docling Apify
 - **AI Content Classification**: Claude Sonnet 4 identifies content type (tutorial, review, vlog, interview, lecture)
 - **Smart Report Generation**: Tailored reports based on content type
+- **AI Value Scoring**: Get instant recommendations - WATCH, SKIM, or SKIP based on:
+  - Content quality and depth
+  - Information density (value per minute)
+  - Production quality
+  - Uniqueness and originality
+  - Practicality of information
+  - Clarity of presentation
+- **Intelligent Timestamps**: For "SKIM" recommendations, get specific timestamp ranges to focus on
 - **Real-time Dashboard**: Track video processing status
 - **Responsive UI**: Built with Next.js 14 and Tailwind CSS
 
@@ -124,10 +132,45 @@ Once a video is transcribed:
 - View all reports in the Reports page
 - Click on any report to see the full analysis
 - Reports include:
+  - **Value Score**: Overall score (0-100) and recommendation (WATCH/SKIM/SKIP)
+  - **Criteria Breakdown**: Detailed scores for 6 quality metrics
+  - **Smart Timestamps**: For SKIM recommendations, get 2-4 key segments to focus on
   - Content type classification
-  - Summary
-  - Key points
+  - Summary and key points
   - Detailed markdown report
+
+## Value Scoring System
+
+Every video receives an AI-powered value score to help you decide if it's worth your time.
+
+### Scoring Criteria (0-100 each)
+
+1. **Content Quality** - Depth of information, accuracy, expertise demonstrated
+2. **Information Density** - Value per minute (high insights vs. filler)
+3. **Production Quality** - Audio/video quality, editing, professionalism
+4. **Uniqueness** - Novel perspectives, rare insights vs. commonly available info
+5. **Practicality** - Actionable takeaways, real-world applicability
+6. **Clarity** - How well concepts are explained, organization, ease of understanding
+
+### Recommendations
+
+- **👀 WATCH (75-100)**: High-quality content worth watching in full
+  - Exceptional information density
+  - Unique insights or perspectives
+  - Professional production
+  - Clear, actionable takeaways
+
+- **⏩ SKIM (40-74)**: Some valuable content, but can skip parts
+  - Mixed quality with valuable segments
+  - Includes 2-4 recommended timestamp ranges
+  - Focus on key moments to save time
+  - Good for quick overview
+
+- **⏭️ SKIP (0-39)**: Low value, better alternatives likely available
+  - Low information density (too much filler)
+  - Common information easily found elsewhere
+  - Poor production or unclear presentation
+  - Limited actionable value
 
 ## Project Structure
 

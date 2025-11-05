@@ -61,7 +61,16 @@ export async function POST(req: NextRequest) {
       status: 'generating',
     });
 
-    // Step 2: Generate report
+    // Step 2: Calculate value score
+    const valueScore = await claude.calculateValueScore(
+      video.title,
+      video.description || '',
+      transcript.text,
+      classification.contentType,
+      video.duration || 0
+    );
+
+    // Step 3: Generate report
     const report = await claude.generateReport(
       classification.contentType,
       video.title,
@@ -77,6 +86,7 @@ export async function POST(req: NextRequest) {
       markdown: report.markdown,
       summary: report.summary,
       key_points: report.keyPoints,
+      value_score: valueScore,
       metadata: {
         classification: {
           confidence: classification.confidence,

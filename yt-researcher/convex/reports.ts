@@ -17,6 +17,28 @@ export const create = mutation({
     summary: v.optional(v.string()),
     key_points: v.optional(v.array(v.string())),
     metadata: v.optional(v.any()),
+    value_score: v.optional(v.object({
+      overall_score: v.number(),
+      recommendation: v.union(
+        v.literal("watch"),
+        v.literal("skim"),
+        v.literal("skip")
+      ),
+      criteria_scores: v.object({
+        content_quality: v.number(),
+        information_density: v.number(),
+        production_quality: v.number(),
+        uniqueness: v.number(),
+        practicality: v.number(),
+        clarity: v.number(),
+      }),
+      reasoning: v.string(),
+      skim_timestamps: v.optional(v.array(v.object({
+        start: v.string(),
+        end: v.string(),
+        reason: v.string(),
+      }))),
+    })),
   },
   handler: async (ctx, args) => {
     const reportId = await ctx.db.insert("reports", {

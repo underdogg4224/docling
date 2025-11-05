@@ -6,6 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 export type ContentType = 'tutorial' | 'review' | 'vlog' | 'interview' | 'lecture' | 'other';
+export type ValueRecommendation = 'watch' | 'skim' | 'skip';
 
 export interface ClassificationResult {
   contentType: ContentType;
@@ -17,6 +18,25 @@ export interface ReportResult {
   markdown: string;
   summary: string;
   keyPoints: string[];
+}
+
+export interface ValueScoreResult {
+  overall_score: number; // 0-100
+  recommendation: ValueRecommendation;
+  criteria_scores: {
+    content_quality: number;
+    information_density: number;
+    production_quality: number;
+    uniqueness: number;
+    practicality: number;
+    clarity: number;
+  };
+  reasoning: string;
+  skim_timestamps?: Array<{
+    start: string;
+    end: string;
+    reason: string;
+  }>;
 }
 
 export class ClaudeClient {
@@ -178,5 +198,87 @@ Respond in JSON format:
 
     const result = JSON.parse(content.text);
     return result as ReportResult;
+  }
+
+  /**
+   * Calculate value score for a video
+   * Determines whether to WATCH, SKIM, or SKIP based on multiple criteria
+   */
+  async calculateValueScore(
+    title: string,
+    description: string,
+    transcript: string,
+    contentType: ContentType,
+    duration: number
+  ): Promise<ValueScoreResult> {
+    const prompt = `You are a video value analyzer. Your job is to help users decide whether a video is worth their time by scoring it on multiple criteria and providing a recommendation.
+
+Video Title: ${title}
+Content Type: ${contentType}
+Duration: ${Math.floor(duration / 60)} minutes ${duration % 60} seconds
+Description: ${description}
+
+Full Transcript:
+${transcript}
+
+Analyze this video and score it on the following criteria (0-100 for each):
+
+1. **Content Quality** - Depth of information, accuracy, expertise demonstrated
+2. **Information Density** - Amount of valuable information per minute (high = lots of insights, low = filler/fluff)
+3. **Production Quality** - Audio/video quality, editing, professionalism (infer from transcript quality/structure)
+4. **Uniqueness** - Novelty of perspective, rare insights, vs. commonly available information
+5. **Practicality** - Actionable takeaways, real-world applicability
+6. **Clarity** - How well concepts are explained, organization, ease of understanding
+
+Based on these scores, provide:
+- **Overall Score** (0-100): Weighted average emphasizing content quality and information density
+- **Recommendation**:
+  - "watch" (75-100): High-quality content worth watching in full
+  - "skim" (40-74): Some valuable content, but can skip parts. Provide 2-4 key timestamp ranges to focus on
+  - "skip" (0-39): Low value, better alternatives likely available
+- **Reasoning**: 2-3 sentence explanation of your recommendation
+
+Respond in JSON format:
+{
+  "overall_score": 85,
+  "recommendation": "watch|skim|skip",
+  "criteria_scores": {
+    "content_quality": 90,
+    "information_density": 75,
+    "production_quality": 85,
+    "uniqueness": 80,
+    "practicality": 88,
+    "clarity": 92
+  },
+  "reasoning": "Clear explanation of why this recommendation makes sense",
+  "skim_timestamps": [
+    {
+      "start": "2:15",
+      "end": "5:30",
+      "reason": "Core concept explanation"
+    }
+  ]
+}
+
+Note: Only include "skim_timestamps" if recommendation is "skim". Provide 2-4 most valuable segments.`;
+
+    const response = await this.client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 2048,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    });
+
+    const content = response.content[0];
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type');
+    }
+
+    const result = JSON.parse(content.text);
+    return result as ValueScoreResult;
   }
 }

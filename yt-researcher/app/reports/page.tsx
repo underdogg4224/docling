@@ -34,6 +34,32 @@ export default function ReportsPage() {
     return icons[contentType] || "📄";
   };
 
+  const getRecommendationColor = (recommendation: string) => {
+    switch (recommendation) {
+      case "watch":
+        return "bg-green-100 text-green-800 border-green-300";
+      case "skim":
+        return "bg-yellow-100 text-yellow-800 border-yellow-300";
+      case "skip":
+        return "bg-red-100 text-red-800 border-red-300";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-300";
+    }
+  };
+
+  const getRecommendationIcon = (recommendation: string) => {
+    switch (recommendation) {
+      case "watch":
+        return "👀";
+      case "skim":
+        return "⏩";
+      case "skip":
+        return "⏭️";
+      default:
+        return "📊";
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto">
@@ -62,10 +88,30 @@ export default function ReportsPage() {
                           {report.content_type}
                         </Badge>
                       </div>
+                      {report.value_score && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xl">
+                            {getRecommendationIcon(report.value_score.recommendation)}
+                          </span>
+                          <div className="text-right">
+                            <div className="text-lg font-bold text-gray-900">
+                              {report.value_score.overall_score}
+                            </div>
+                            <div className="text-xs text-gray-500">score</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <CardDescription className="text-xs text-gray-500 mt-2">
-                      {formatDate(report.created_at)}
-                    </CardDescription>
+                    <div className="flex items-center justify-between mt-2">
+                      <CardDescription className="text-xs text-gray-500">
+                        {formatDate(report.created_at)}
+                      </CardDescription>
+                      {report.value_score && (
+                        <Badge className={getRecommendationColor(report.value_score.recommendation)}>
+                          {report.value_score.recommendation.toUpperCase()}
+                        </Badge>
+                      )}
+                    </div>
                   </CardHeader>
                   <CardContent>
                     {report.summary && (
